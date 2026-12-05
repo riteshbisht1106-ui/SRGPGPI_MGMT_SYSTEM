@@ -1,11 +1,755 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B4332">
+  <title>Admin Login | SRGPGPI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========== Design tokens ========== */
+    :root {
+      --forest: #1B4332;
+      --forest-light: #2D6A4F;
+      --sage: #40916C;
+      --mint: #F4F7F5;
+      --beige: #EADFC8;
+      --charcoal: #1F2937;
+      --muted: #55616F;
+      --error: #A63D2F;
+      --radius: 14px;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--charcoal);
+      background: var(--mint);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    /* ========== Animated background ========== */
+    .background {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(135deg, #F4F7F5, #E6F0EA, #F5EFE2, #F4F7F5);
+      background-size: 300% 300%;
+      animation: mesh 22s ease-in-out infinite;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+      filter: blur(48px);
+      will-change: transform;
+      animation: drift 20s ease-in-out infinite alternate;
+    }
+
+    .blob-1 { width: 52vmax; height: 52vmax; top: -18vmax; left: -14vmax; background: #95D5B2; opacity: .65; }
+    .blob-2 { width: 44vmax; height: 44vmax; right: -14vmax; bottom: -16vmax; background: #40916C; opacity: .38; animation-duration: 25s; animation-delay: -7s; }
+    .blob-3 { width: 30vmax; height: 30vmax; top: 8%; right: 10%; background: var(--beige); opacity: .85; animation-duration: 18s; animation-delay: -4s; }
+    .blob-4 { width: 24vmax; height: 24vmax; bottom: 4%; left: 14%; background: #D8C9A7; opacity: .5; animation-duration: 28s; animation-delay: -12s; }
+
+    @keyframes mesh {
+      0%, 100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    @keyframes drift {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+      50%  { transform: translate(6vw, 4vh) rotate(40deg) scale(1.08); }
+      100% { transform: translate(-3vw, 7vh) rotate(85deg) scale(.94); }
+    }
+
+    /* ========== Layout and glass card ========== */
+    main {
+      width: 100%;
+      max-width: 430px;
+      margin: auto; /* centres safely, even on short screens */
+      animation: rise .8s var(--ease) both;
+    }
+
+    .card {
+      padding: 40px 36px 32px;
+      background: rgba(255, 255, 255, .55);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 26px;
+      box-shadow:
+        0 24px 60px -20px rgba(27, 67, 50, .28),
+        0 2px 8px rgba(27, 67, 50, .06),
+        inset 0 1px 0 rgba(255, 255, 255, .7);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== Branding ========== */
+    .brand { text-align: center; margin-bottom: 28px; }
+
+    .emblem {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--forest), var(--sage));
+      box-shadow: 0 12px 24px -10px rgba(27, 67, 50, .6);
+    }
+
+    .emblem svg { width: 44px; height: 44px; }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      color: var(--forest);
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: .95rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ========== Form fields ========== */
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .control { position: relative; }
+
+    .control input {
+      width: 100%;
+      height: 52px;
+      padding: 0 48px;
+      font: inherit;
+      font-size: 1rem; /* 16px stops iOS zooming on focus */
+      color: var(--charcoal);
+      background: rgba(255, 255, 255, .75);
+      border: 1.5px solid rgba(27, 67, 50, .16);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color .25s, box-shadow .25s, background-color .25s, transform .25s var(--ease);
+    }
+
+    .control input::placeholder { color: #6B7683; }
+    .control input:hover { border-color: rgba(64, 145, 108, .5); }
+
+    .control input:focus {
+      background: #fff;
+      border-color: var(--sage);
+      box-shadow: 0 0 0 4px rgba(64, 145, 108, .18);
+      transform: translateY(-1px);
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      color: #6B7683;
+      pointer-events: none;
+      transform: translateY(-50%);
+      transition: color .25s, transform .3s var(--ease);
+      z-index: 1;
+    }
+
+    .control:focus-within .field-icon {
+      color: var(--sage);
+      transform: translateY(-50%) scale(1.12);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: #6B7683;
+      background: none;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: color .2s, background-color .2s;
+    }
+
+    .toggle-password:hover { color: var(--forest); background: rgba(64, 145, 108, .1); }
+    .toggle-password svg { width: 20px; height: 20px; }
+    .toggle-password .eye-off,
+    .toggle-password[aria-pressed="true"] .eye { display: none; }
+    .toggle-password[aria-pressed="true"] .eye-off { display: block; }
+
+    .message {
+      min-height: 18px;
+      margin-top: 5px;
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--error);
+    }
+
+    .field.invalid input { border-color: var(--error); }
+    .field.invalid input:focus { box-shadow: 0 0 0 4px rgba(166, 61, 47, .14); }
+    .field.invalid .field-icon { color: var(--error); }
+
+    .shake { animation: shake .45s ease-in-out; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(3px); }
+    }
+
+    /* ========== Options row ========== */
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 2px 0 22px;
+      font-size: .875rem;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--forest-light);
+      cursor: pointer;
+    }
+
+    .forgot {
+      font-weight: 600;
+      color: var(--forest-light);
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+      transition: background-size .3s var(--ease);
+    }
+
+    .forgot:hover, .forgot:focus-visible { background-size: 100% 1.5px; }
+
+    /* ========== Button and spinner ========== */
+    .submit {
+      width: 100%;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--forest), var(--forest-light));
+      border: 0;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 22px -10px rgba(27, 67, 50, .7);
+      cursor: pointer;
+      transition: transform .25s var(--ease), box-shadow .25s var(--ease), filter .25s;
+    }
+
+    .submit:hover:not(:disabled) {
+      transform: translateY(-3px);
+      filter: brightness(1.1);
+      box-shadow: 0 18px 30px -12px rgba(27, 67, 50, .7);
+    }
+
+    .submit:active:not(:disabled) { transform: translateY(0); }
+    .submit:disabled { cursor: wait; filter: saturate(.85); }
+
+    .spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255, 255, 255, .35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    .submit.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    a:focus-visible,
+    button:focus-visible,
+    input[type="checkbox"]:focus-visible {
+      outline: 3px solid var(--sage);
+      outline-offset: 3px;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 11px 14px;
+      font-size: .85rem;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--forest);
+      background: rgba(64, 145, 108, .13);
+      border-radius: 12px;
+    }
+
+    .status:empty { display: none; }
+    .status.error { color: var(--error); background: rgba(166, 61, 47, .1); }
+
+    footer {
+      margin-top: 20px;
+      font-size: .78rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 480px) {
+      body { padding: 16px 14px; }
+      .card { padding: 30px 20px 24px; border-radius: 22px; }
+      h1 { font-size: 1.5rem; }
+      .blob { filter: blur(34px); }
+    }
+
+    @media (max-height: 720px) {
+      .card { padding-top: 24px; padding-bottom: 22px; }
+      .brand { margin-bottom: 18px; }
+      .emblem { width: 58px; height: 58px; margin-bottom: 10px; border-radius: 18px; }
+      .emblem svg { width: 36px; height: 36px; }
+      footer { margin-top: 12px; }
+    }
+
+    /* Fallback where backdrop blur is unsupported */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .card { background: rgba(255, 255, 255, .92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .submit.loading .spinner { animation: spin 1.2s linear infinite !important; }
+    }
+
+    /* ========== Watercolor mist trail ========== */
+#mistCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #mistCanvas { display: none; }
+}
+  </style>
 </head>
 <body>
-    <h1>SRGPGPI Attendance system</h1>
+
+  <div class="background" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="blob blob-4"></span>
+    <canvas id="mistCanvas" aria-hidden="true"></canvas>
+  </div>
+
+  <main>
+    <section class="card" id="card" aria-labelledby="title">
+      <header class="brand">
+        <!-- Placeholder emblem: replace with the official college logo -->
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#F4F7F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 22C24 14 29 8 37 7c0 8-5 14-13 15Z" fill="#95D5B2" stroke="none"/>
+            <path d="M24 22c0-6-4-10-10-11 0 6 4 10 10 11Z" fill="#EADFC8" stroke="none"/>
+            <path d="M24 22v7"/>
+            <path d="M24 30c-4-3.5-10-4-16-2.5v12c6-1.500 12-1 16 2.500 4-3.500 10-4 16-2.500v-12c-6-1.500-12-1-16 2.500Zm0 0v12"/>
+          </svg>
+        </div>
+        <h1 id="title">SRGPGPI</h1>
+        <p class="subtitle">Admin Portal</p>
+      </header>
+
+      <form id="loginForm" method="post" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="control">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500"/>
+            </svg>
+            <input type="text" id="username" name="username" placeholder="Enter your username"
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   required aria-describedby="usernameError">
+          </div>
+          <p class="message" id="usernameError" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="control">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="10.500" width="16" height="10.500" rx="2.500"/>
+              <path d="M8 10.500V7a4 4 0 0 1 8 0v3.500"/>
+            </svg>
+            <input type="password" id="password" name="password" placeholder="Enter your password"
+                   autocomplete="current-password" required aria-describedby="passwordError">
+            <button type="button" class="toggle-password" id="togglePassword"
+                    aria-label="Show password" aria-pressed="false" aria-controls="password">
+              <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+          <p class="message" id="passwordError" aria-live="polite"></p>
+        </div>
+
+        <div class="options">
+          <label class="remember">
+            <input type="checkbox" id="remember" name="remember">
+            Remember me
+          </label>
+          <a href="#" class="forgot" id="forgot">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="submit" id="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="submitText">Sign In</span>
+        </button>
+
+        <p class="status" id="status" role="status"></p>
+      </form>
+    </section>
+
+    <footer>Authorised personnel only &middot; &copy; <span id="year"></span> SRGPGPI</footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const form = $("loginForm");
+      const card = $("card");
+      const username = $("username");
+      const password = $("password");
+      const remember = $("remember");
+      const toggle = $("togglePassword");
+      const submit = $("submit");
+      const submitText = $("submitText");
+      const statusBox = $("status");
+      const STORAGE_KEY = "srgpgpi.admin.username";
+
+      $("year").textContent = new Date().getFullYear();
+
+      /* Remember me: stores the username only, never the password */
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          username.value = saved;
+          remember.checked = true;
+        }
+      } catch (e) { /* storage blocked: carry on without it */ }
+
+      function saveRemembered() {
+        try {
+          if (remember.checked) localStorage.setItem(STORAGE_KEY, username.value.trim());
+          else localStorage.removeItem(STORAGE_KEY);
+        } catch (e) { /* ignore */ }
+      }
+
+      /* Show / hide password */
+      function setPasswordVisible(visible) {
+        password.type = visible ? "text" : "password";
+        toggle.setAttribute("aria-pressed", String(visible));
+        toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+      }
+
+      toggle.addEventListener("click", () => setPasswordVisible(password.type === "password"));
+
+      /* Validation */
+      function setError(input, text) {
+        const field = input.closest(".field");
+        field.classList.toggle("invalid", Boolean(text));
+        input.setAttribute("aria-invalid", String(Boolean(text)));
+        field.querySelector(".message").textContent = text;
+      }
+
+      function shake(element) {
+        element.classList.remove("shake");
+        void element.offsetWidth; // restart the animation
+        element.classList.add("shake");
+        element.addEventListener("animationend", () => element.classList.remove("shake"), { once: true });
+      }
+
+      function validate() {
+        const checks = [
+          [username, username.value.trim() ? "" : "Please enter your username."],
+          [password, password.value ? "" : "Please enter your password."]
+        ];
+        checks.forEach(([input, text]) => setError(input, text));
+
+        const failed = checks.filter(([, text]) => text);
+        if (failed.length) {
+          shake(card);
+          failed[0][0].focus();
+        }
+        return failed.length === 0;
+      }
+
+      [username, password].forEach((input) =>
+        input.addEventListener("input", () => setError(input, ""))
+      );
+
+      /* Status messages and loading state */
+      function showStatus(text, isError = false) {
+        statusBox.textContent = text;
+        statusBox.classList.toggle("error", isError);
+      }
+
+      function setLoading(loading) {
+        submit.disabled = loading;
+        submit.classList.toggle("loading", loading);
+        submitText.textContent = loading ? "Signing in…" : "Sign In";
+      }
+
+      /*
+       * CONNECT YOUR BACKEND HERE.
+       * This demo only waits. It does not check or send any credentials.
+       * Example:
+       *
+       *   const response = await fetch("/api/admin/login", {
+       *     method: "POST",
+       *     headers: { "Content-Type": "application/json" },
+       *     credentials: "same-origin",
+       *     body: JSON.stringify(credentials)
+       *   });
+       *   if (!response.ok) throw new Error("Incorrect username or password.");
+       *   window.location.assign("/admin/dashboard");
+       */
+      async function authenticate(credentials) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        return "Demo mode: the form works, but no login server is connected yet.";
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        showStatus("");
+        if (!validate()) return;
+
+        setPasswordVisible(false);
+        setLoading(true);
+        try {
+          const result = await authenticate({
+            username: username.value.trim(),
+            password: password.value,
+            remember: remember.checked
+          });
+          saveRemembered();
+          showStatus(result);
+        } catch (error) {
+          showStatus(error.message || "Sign in failed. Please try again.", true);
+          shake(card);
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      remember.addEventListener("change", () => {
+        if (!remember.checked) saveRemembered();
+      });
+
+      /* Forgot password: point this at your reset page when you have one */
+      $("forgot").addEventListener("click", (event) => {
+        event.preventDefault();
+        showStatus("Please contact your system administrator to reset your password.");
+      });
+    })();
+
+
+    
+(() => {
+  const canvas = document.getElementById("mistCanvas");
+  const ctx = canvas && canvas.getContext("2d");
+  if (!ctx) return;
+
+  const enabled = window.matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+  );
+
+  const LIFE = 1500;       // fade-out time in ms
+  const OPACITY = 0.32;    // peak strength of each blob
+  const SPACING = 14;      // px of mouse travel between blobs
+  const MAX_BLOBS = 160;   // safety cap
+  const SCALE = 0.5;       // half resolution: softer and much faster
+  const COLORS = [[82, 183, 136], [116, 198, 157], [233, 196, 106]]; // sage, eucalyptus, sand
+  const CYCLE = 6000;      // ms for one full colour loop
+
+  const random = (min, max) => min + Math.random() * (max - min);
+
+  // Pre-paint irregular soft blobs once, so no costly blur is needed per frame
+  function makeSprite([r, g, b]) {
+    const size = 128;
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = size;
+    const s = sprite.getContext("2d");
+
+    for (let i = 0; i < 7; i++) {
+      const radius = random(22, 38);
+      const angle = random(0, Math.PI * 2);
+      const offset = random(0, 62 - radius);
+      const x = size / 2 + Math.cos(angle) * offset;
+      const y = size / 2 + Math.sin(angle) * offset;
+      const gradient = s.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, `rgba(${r},${g},${b},0.5)`);
+      gradient.addColorStop(0.6, `rgba(${r},${g},${b},0.3)`);
+      gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      s.fillStyle = gradient;
+      s.fillRect(0, 0, size, size);
+    }
+    return sprite;
+  }
+
+  // 36 sprites blending smoothly from one colour to the next
+  const sprites = Array.from({ length: 36 }, (_, i) => {
+    const position = (i / 36) * COLORS.length;
+    const from = COLORS[Math.floor(position)];
+    const to = COLORS[(Math.floor(position) + 1) % COLORS.length];
+    const mix = position % 1;
+    return makeSprite(from.map((v, c) => Math.round(v + (to[c] - v) * mix)));
+  });
+
+  let blobs = [];
+  let previous = null;
+  let frame = null;
+  let lastTime = 0;
+
+  function resize() {
+    canvas.width = Math.ceil(window.innerWidth * SCALE);
+    canvas.height = Math.ceil(window.innerHeight * SCALE);
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  }
+
+  function emit(x, y, now) {
+    const index = Math.floor((now % CYCLE) / CYCLE * sprites.length);
+    const angle = random(0, Math.PI * 2);
+    const speed = random(8, 30); // px per second
+
+    blobs.push({
+      x: x + random(-8, 8),
+      y: y + random(-8, 8),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: random(50, 90),
+      growth: random(50, 100),
+      rotation: random(0, Math.PI * 2),
+      spin: random(-0.5, 0.5),
+      sprite: sprites[index],
+      born: now
+    });
+    if (blobs.length > MAX_BLOBS) blobs.shift();
+  }
+
+  function render(now) {
+    const dt = Math.max(0, Math.min(now - lastTime, 50)) / 1000;
+    lastTime = now;
+
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    blobs = blobs.filter((blob) => now - blob.born < LIFE);
+
+    for (const blob of blobs) {
+      const age = Math.max(0, now - blob.born) / LIFE; // 0 to 1
+      blob.x += blob.vx * dt;
+      blob.y += blob.vy * dt;
+      blob.rotation += blob.spin * dt;
+
+      // Quick fade in, then a long gentle fade out
+      const fade = Math.min(age / 0.12, 1) * Math.pow(1 - age, 1.4);
+      // Expansion starts fast and slows, like pigment spreading in water
+      const size = blob.size + blob.growth * (1 - Math.pow(1 - age, 3));
+
+      ctx.save();
+      ctx.globalAlpha = OPACITY * fade;
+      ctx.translate(blob.x, blob.y);
+      ctx.rotate(blob.rotation);
+      ctx.drawImage(blob.sprite, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+
+    // Sleep when nothing is left to draw
+    frame = blobs.length ? requestAnimationFrame(render) : null;
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    if (!enabled.matches || event.pointerType === "touch") return;
+
+    const now = performance.now();
+    const point = { x: event.clientX, y: event.clientY };
+
+    if (!previous) previous = point;
+    const dx = point.x - previous.x;
+    const dy = point.y - previous.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < SPACING) return;
+
+    // Fill the gaps so fast movements still leave a continuous trail
+    const steps = Math.min(Math.floor(distance / SPACING), 12);
+    for (let i = 1; i <= steps; i++) {
+      emit(previous.x + dx * i / steps, previous.y + dy * i / steps, now);
+    }
+    previous = point;
+
+    if (frame === null) {
+      lastTime = now;
+      frame = requestAnimationFrame(render);
+    }
+  }, { passive: true });
+
+  document.documentElement.addEventListener("pointerleave", () => { previous = null; });
+  window.addEventListener("resize", resize);
+  resize();
+})();
+  </script>
 </body>
 </html>
