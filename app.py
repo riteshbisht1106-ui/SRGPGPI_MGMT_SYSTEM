@@ -1,8 +1,9 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect
 from sqlalchemy import text
 from config import Config
 from extensions import db
 from models.student import Student
+from sqlalchemy.exc import IntegrityError
 app = Flask(__name__)
 app.config.from_object(Config)
 db.init_app(app)
@@ -29,5 +30,22 @@ def students():
     for s in all_students:
         result += f"{s.id} - {s.roll_number} - {s.name}<br>"
     return result
+@app.route("/add_student", methods=["GET", "POST"])
+def add_student():
+    error = None
+    if request.method == "POST":
+        roll = request.form["roll_number"].strip()
+        name = request.form["name"].strip()
+
+        try:
+            s = Student(roll_number=roll, name=name)
+            db.session.add(s)
+            db.session.commit()
+            return redirect("/students")
+        except IntegrityError:
+            db.session.rollback()
+            error = "Ye roll number pehle se hai!"
+
+    return render_template("add_student.html", error=error)
 if __name__ == "__main__":
     app.run(debug=True)
