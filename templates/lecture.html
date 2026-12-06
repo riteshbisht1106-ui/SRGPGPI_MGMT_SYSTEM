@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Lecture QR{% endblock %}
+{% block head %}
+<meta http-equiv="refresh" content="15">
+{% endblock %}
+{% block content %}
+<div class="card qr">
+    <h2>{{ lec.subject.name }}</h2>
+
+    {% if lec.is_expired() %}
+    <div class="flash error">Ye QR expire ho chuka hai.</div>
+    {% else %}
+    <img src="/qr/{{ lec.token }}.png" alt="QR code">
+    <p>Valid till: <b>{{ lec.expires_at.strftime('%H:%M:%S') }}</b></p>
+    <p class="muted">Students phone camera se scan karein. Page har 15 second me khud refresh hota hai.</p>
+    <p class="muted">QR ka link: {{ url }}</p>
+    {% endif %}
+
+    <a class="btn" href="/dashboard">Dashboard</a>
+</div>
+
+<div class="card">
+    <h3>Present students: <span class="big">{{ records|length }}</span></h3>
+    {% if records %}
+    <table>
+        <tr><th>#</th><th>Roll Number</th><th>Name</th><th>Time</th></tr>
+        {% for r in records %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r.student.roll_number }}</td>
+            <td>{{ r.student.name }}</td>
+            <td>{{ r.marked_at.strftime('%H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Abhi tak kisi ne attendance nahi lagayi.</p>
+    {% endif %}
+</div>
+{% endblock %}

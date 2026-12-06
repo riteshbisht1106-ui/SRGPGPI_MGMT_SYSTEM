@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Attendance Records{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Attendance Records</h2>
+    <form method="GET">
+        <label>Subject se filter</label>
+        <select name="subject_id" onchange="this.form.submit()">
+            <option value="">Sab subjects</option>
+            {% for s in subjects %}
+            <option value="{{ s.id }}" {% if selected == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card">
+    <p>Total records: <b>{{ records|length }}</b></p>
+    {% if records %}
+    <table>
+        <tr><th>Roll Number</th><th>Name</th><th>Subject</th><th>Date aur time</th></tr>
+        {% for r in records %}
+        <tr>
+            <td>{{ r.student.roll_number }}</td>
+            <td>{{ r.student.name }}</td>
+            <td>{{ r.lecture.subject.name }}</td>
+            <td>{{ r.marked_at.strftime('%d-%b-%Y %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Koi record nahi mila.</p>
+    {% endif %}
+</div>
+{% endblock %}
